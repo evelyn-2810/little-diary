@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小桃的日记本</title>
+  <style>
+    :root{--ink:#493c43;--muted:#a79a9f;--pink:#e989a9;--paper:#fffdfc;--line:#f0e7e9}*{box-sizing:border-box}
+    body{margin:0;background:#faf8f8;color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Noto Sans SC","Microsoft YaHei",sans-serif}
+    .page{width:min(700px,calc(100% - 32px));margin:0 auto;padding:58px 0 76px}header{border-bottom:1px solid var(--line);padding-bottom:27px;margin-bottom:37px}
+    h1{font-size:28px;letter-spacing:.04em;margin:0 0 5px;font-weight:600}.subtitle{color:var(--muted);font-size:14px;margin:0}.date{display:block;font-size:13px;color:#c9bcc1;margin-bottom:7px;letter-spacing:.06em}
+    .entry{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:27px 29px;margin-bottom:18px}.entry h2{font-size:18px;font-weight:600;margin:0 0 13px}.entry p{margin:0;white-space:pre-wrap}.entry img{display:block;width:100%;max-height:470px;object-fit:cover;border-radius:5px;margin-top:17px}.entry footer{display:flex;justify-content:flex-end;margin-top:18px;color:#c3b6bb;font-size:13px}
+    .new-entry{border:1px dashed #dcbdc8;background:#fffafa;border-radius:8px;padding:25px 29px;margin-top:27px}.new-entry h2{font-size:17px;margin:0 0 15px;font-weight:600}.new-entry label{display:block;color:#8d7c83;font-size:13px;margin:13px 0 5px}.new-entry input,.new-entry textarea{width:100%;font:inherit;color:var(--ink);border:1px solid #e8dde0;border-radius:5px;padding:10px 11px;background:#fff;outline:none}.new-entry textarea{min-height:118px;resize:vertical}.new-entry input:focus,.new-entry textarea:focus{border-color:var(--pink)}
+    .controls{display:flex;align-items:center;justify-content:space-between;gap:13px;margin-top:16px}.upload{color:#b46f88;font-size:13px;cursor:pointer}.upload input{display:none}button{border:0;border-radius:5px;background:var(--pink);color:#fff;padding:9px 17px;font:inherit;font-size:14px;cursor:pointer}button:hover{background:#db779a}.empty{color:#b3a7ab;font-size:13px}.site-note{text-align:center;color:#c5b8bd;font-size:12px;margin-top:37px}
+    @media(max-width:520px){.page{padding-top:34px}.entry,.new-entry{padding:20px}.controls{align-items:flex-start;flex-direction:column}.controls button{align-self:flex-end}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header><h1>小桃的日记本</h1><p class="subtitle">留下一些生活里想要记住的片刻。</p></header>
+    <section id="entries" aria-label="日记内容"></section>
+    <form class="new-entry" id="form">
+      <h2>写一页</h2>
+      <label for="title">标题（可不填）</label><input id="title" maxlength="50" placeholder="今天的标题">
+      <label for="text">日记内容</label><textarea id="text" required placeholder="写下此刻想说的话……"></textarea>
+      <div class="controls"><label class="upload">+ 添加一张照片<input id="image" type="file" accept="image/*"></label><button>保存日记</button></div>
+      <div class="empty" id="fileName"></div>
+    </form>
+    <p class="site-note">日子慢一点，也没关系。</p>
+  </main>
+  <script>
+    const example=[{date:'2026.08.17',title:'一个安静的下午',text:'把窗边的植物浇了水，又泡了一杯茶。  今天没有发生什么特别的事，但这样的下午也很好。'}];
+    const own=JSON.parse(localStorage.getItem('diary-pages')||'[]'); const pages=[...own,...example];
+    const entries=document.querySelector('#entries'); const input=document.querySelector('#image'); let chosenImage='';
+    const escape=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+    function render(){entries.innerHTML=pages.map(p=>`<article class="entry"><span class="date">${p.date}</span>${p.title?`<h2>${escape(p.title)}</h2>`:''}<p>${escape(p.text)}</p>${p.image?`<img src="${p.image}" alt="日记照片">`:''}<footer>— 记录于今天</footer></article>`).join('')}
+    render();
+    input.onchange=()=>{const file=input.files[0];document.querySelector('#fileName').textContent=file?`已选择：${file.name}`:'';if(!file){chosenImage='';return}const reader=new FileReader();reader.onload=()=>chosenImage=reader.result;reader.readAsDataURL(file)};
+    document.querySelector('#form').onsubmit=e=>{e.preventDefault();const now=new Date(),title=document.querySelector('#title'),text=document.querySelector('#text');const page={date:now.getFullYear()+'.'+String(now.getMonth()+1).padStart(2,'0')+'.'+String(now.getDate()).padStart(2,'0'),title:title.value.trim(),text:text.value.trim(),image:chosenImage};pages.unshift(page);localStorage.setItem('diary-pages',JSON.stringify(pages.filter(p=>p!==example[0])));render();e.target.reset();chosenImage='';document.querySelector('#fileName').textContent=''};
+  </script>
+</body>
+</html>
